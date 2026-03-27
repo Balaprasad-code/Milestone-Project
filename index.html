@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Booking Platform</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* ================= GLOBAL ================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+/* ================= AUTH ================= */
+.auth-container {
+    width: 380px;
+    margin: 100px auto;
+    padding: 40px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    text-align: center;
+}
+
+.auth-container input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: white;
+}
+
+.auth-container button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(45deg,#ff416c,#4facfe);
+    color: white;
+    cursor: pointer;
+}
+
+/* ================= BOOKING ================= */
+#bookingContainer {
+    display: none;
+    width: 95%;
+    max-width: 1200px;
+    margin: 30px auto;
+    text-align: center;
+}
+
+/* SEARCH */
+#searchInput {
+    width: 50%;
+    padding: 12px;
+    border-radius: 30px;
+    border: none;
+    margin-bottom: 20px;
+}
+
+/* FILTER */
+#filterButtons button {
+    margin: 5px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(45deg,#ff416c,#4facfe);
+    color: white;
+}
+
+/* EVENTS */
+.event-card {
+    display: inline-block;
+    width: 240px;
+    margin: 15px;
+    padding: 15px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    transition: 0.3s;
+}
+
+.event-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 0 20px #4facfe;
+}
+
+.event-card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+/* ================= MODAL ================= */
+#bookingModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    justify-content: center;
+    align-items: center;
+}
+
+/* BOOKING FORM */
+#bookingForm {
+    width: 380px;
+    background: #111;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+}
+
+#bookingForm input,
+#bookingForm select {
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+/* PAYMENT */
+#cardDetails, #upiDetails {
+    display: none;
+    margin-top: 10px;
+}
+
+.card-box {
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    padding: 15px;
+    border-radius: 15px;
+}
+
+.qr-box img {
+    width: 140px;
+    margin-top: 10px;
+}
+
+/* BUTTON */
+#bookingForm button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(45deg,#ff416c,#4facfe);
+    color: white;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+/* ================= PAYMENT ANIMATION ================= */
+.payment-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.payment-box {
+    text-align: center;
+}
+
+/* LOADER */
+.loader {
+    width: 80px;
+    height: 80px;
+    border: 6px solid #444;
+    border-top: 6px solid #4facfe;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: auto;
+}
+
+/* CHECKMARK */
+.checkmark {
+    width: 100px;
+    height: 100px;
+}
+
+.checkmark__circle {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke: #00ffcc;
+    fill: none;
+    stroke-width: 4;
+    animation: stroke 0.6s forwards;
+}
+
+.checkmark__check {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    stroke: #00ffcc;
+    stroke-width: 4;
+    animation: stroke 0.4s 0.6s forwards;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes stroke {
+    to { stroke-dashoffset: 0; }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= AUTH ================= -->
+<div class="auth-container" id="authContainer">
+    <div id="loginForm">
+        <h2>Login</h2>
+        <input type="text" id="loginUser" placeholder="Username">
+        <input type="password" id="loginPass" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p onclick="showRegister()">Register</p>
+    </div>
+
+    <div id="registerForm" style="display:none;">
+        <h2>Register</h2>
+        <input type="text" id="regUser">
+        <input type="password" id="regPass">
+        <button onclick="register()">Create</button>
+        <p onclick="showLogin()">Login</p>
+    </div>
+</div>
+
+<!-- ================= BOOKING ================= -->
+<div id="bookingContainer">
+    <h2>🎟 Select Your Event</h2>
+
+    <input type="text" id="searchInput" placeholder="Search..." oninput="searchEvents()">
+
+    <div id="filterButtons">
+        <button onclick="filterEvents('All')">All</button>
+        <button onclick="filterEvents('Live')">Live</button>
+        <button onclick="filterEvents('Music')">Music</button>
+        <button onclick="filterEvents('Tech')">Tech</button>
+        <button onclick="filterEvents('Exhibition')">Exhibition</button>
+        <button onclick="filterEvents('Upcoming')">Upcoming</button>
+    </div>
+
+    <div id="eventContainer"></div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div id="bookingModal">
+    <div id="bookingForm">
+        <h3 id="selectedEventName"></h3>
+
+        <input type="text" id="name" placeholder="Your Name">
+        <input type="number" id="tickets" placeholder="Tickets">
+
+        <select id="paymentMethod" onchange="togglePaymentUI()">
+            <option value="">Select Payment</option>
+            <option value="card">💳 Card</option>
+            <option value="upi">📱 UPI</option>
+        </select>
+
+        <div id="cardDetails">
+            <div class="card-box">
+                <input type="text" id="cardNumber" placeholder="Card Number">
+                <input type="text" id="cardExpiry" placeholder="MM/YY">
+                <input type="text" id="cardCVV" placeholder="CVV">
+            </div>
+        </div>
+
+        <div id="upiDetails">
+            <input type="text" id="upiID" placeholder="Enter UPI ID">
+            <div class="qr-box">
+                <img id="upiQR" src="">
+            </div>
+        </div>
+
+        <button onclick="confirmBooking()">Confirm Booking</button>
+        <button onclick="closeModal()" style="background:red;">Cancel</button>
+    </div>
+</div>
+
+<!-- ================= PAYMENT ANIMATION ================= -->
+<div id="paymentOverlay" class="payment-overlay">
+    <div class="payment-box" id="paymentBox">
+        <div class="loader"></div>
+        <h2>Processing Payment...</h2>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+<script>
+function showRegister() {
+    loginForm.style.display = "none";
+    registerForm.style.display = "block";
+}
+
+function showLogin() {
+    registerForm.style.display = "none";
+    loginForm.style.display = "block";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Ticket</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* ===== PAGE ===== */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #0f2027;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* ===== TICKET ===== */
+.ticket {
+    width: 800px;
+    max-width: 95%;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    position: relative;
+}
+
+/* ===== HEADER ===== */
+.ticket-header {
+    background: linear-gradient(45deg,#ff416c,#ff4b2b);
+    color: white;
+    text-align: center;
+    padding: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+/* ===== BODY ===== */
+.ticket-body {
+    display: flex;
+}
+
+/* LEFT SIDE */
+.ticket-left {
+    flex: 2;
+    padding: 25px;
+}
+
+.ticket-left h1 {
+    margin-bottom: 10px;
+    color: #ff416c;
+}
+
+.ticket-left p {
+    margin: 6px 0;
+    color: #444;
+}
+
+/* RIGHT SIDE */
+.ticket-right {
+    flex: 1;
+    background: #111;
+    color: white;
+    padding: 25px;
+    text-align: center;
+    border-left: 2px dashed #ccc;
+}
+
+.ticket-right h2 {
+    margin: 10px 0;
+}
+
+/* BOOKING ID */
+.booking-id {
+    font-size: 13px;
+    margin-bottom: 10px;
+    color: #aaa;
+}
+
+/* QR */
+.qr {
+    width: 120px;
+    margin: 10px auto;
+}
+
+/* BARCODE */
+.barcode {
+    height: 40px;
+    margin-top: 10px;
+    background: repeating-linear-gradient(
+        90deg,
+        #fff,
+        #fff 3px,
+        #000 3px,
+        #000 6px
+    );
+}
+
+/* FOOTER */
+.ticket-footer {
+    text-align: center;
+    padding: 10px;
+    font-size: 13px;
+    background: #f5f5f5;
+    color: #333;
+}
+
+/* CUT EFFECT */
+.ticket::before,
+.ticket::after {
+    content: "";
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    background: #0f2027;
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.ticket::before { left: -12px; }
+.ticket::after { right: -12px; }
+
+/* DOWNLOAD BUTTON */
+.download-btn {
+    margin-top: 20px;
+    padding: 12px 20px;
+    background: linear-gradient(45deg,#ff416c,#4facfe);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* PRINT STYLE */
+@media print {
+    body {
+        background: white;
+    }
+    .download-btn {
+        display: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div>
+    <div class="ticket" id="ticket">
+
+        <!-- HEADER -->
+        <div class="ticket-header">
+            🎟 EVENT PASS
+        </div>
+
+        <!-- BODY -->
+        <div class="ticket-body">
+
+            <!-- LEFT -->
+            <div class="ticket-left">
+                <h1 id="eventName"></h1>
+
+                <p><strong>Name:</strong> <span id="userName"></span></p>
+                <p><strong>Date:</strong> <span id="eventDate"></span></p>
+                <p><strong>Time:</strong> <span id="eventTime"></span></p>
+                <p><strong>Tickets:</strong> <span id="ticketCount"></span></p>
+                <p><strong>Payment:</strong> <span id="paymentType"></span></p>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="ticket-right">
+                <h2>ENTRY</h2>
+
+                <div class="booking-id" id="bookingID"></div>
+
+                <h2 id="amount"></h2>
+
+                <!-- QR -->
+                <img class="qr" id="qrCode" src="">
+
+                <!-- BARCODE -->
+                <div class="barcode"></div>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="ticket-footer">
+            Show this ticket at entry gate • Enjoy your event 🎉
+        </div>
+
+    </div>
+
+    <button class="download-btn" onclick="window.print()">Download / Print Ticket</button>
+</div>
+
+<script>
+
+// GET DATA
+const data = JSON.parse(localStorage.getItem("ticketData"));
+
+// SAFETY CHECK
+if (!data) {
+    alert("No ticket found. Please book an event first.");
+    window.location.href = "index.html";
+}
+
+// SET DATA
+document.getElementById("eventName").innerText = data.event;
+document.getElementById("userName").innerText = data.name;
+document.getElementById("eventDate").innerText = data.date;
+document.getElementById("eventTime").innerText = data.time;
+document.getElementById("ticketCount").innerText = data.tickets;
+document.getElementById("paymentType").innerText = data.payment.toUpperCase();
+document.getElementById("bookingID").innerText = "ID: " + data.bookingID;
+document.getElementById("amount").innerText = "₹" + data.amount;
+
+// QR CODE
+document.getElementById("qrCode").src =
+`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${data.bookingID}`;
+
+</script>
+
+</body>
+</html>
